@@ -58,3 +58,9 @@ python -I -B -S build_trial.py ../trial-files
 | private.json | `f62a37ce151ec28eaee202741e09c31b245fbc03470f748d0affd518daa379f1` |
 
 Repeating the live test creates billable resources. Review the [preflight and teardown checklist](RELEASE-PLAN.md) first. Use a new private, versioned bucket in the same region. Supply its name and the exact object version IDs as `BucketName`, `CodeVersion` and `DataVersion`. Use the matching generated template with IAM resource creation acknowledged. Wait for stack readiness. Invoke each of the two client functions once, synchronously, with an empty event. They ignore event contents. Never pass credentials into an event. Check the returned fields individually and compare with the lookup log group before cleanup.
+
+## Cleanup
+
+CloudFormation reported `DELETE_COMPLETE` for all 23 resources and the stack. That includes the two endpoints, three Lambda functions, temporary roles, API, VPC and log groups. Separate regional views showed no remaining endpoints or network interfaces. S3 confirmed three object deletions with zero failures and successful removal of the versioned bucket. No service is available at a public URL. The local demo continues to work without an AWS account.
+
+CloudFormation waited for the shared Lambda network interface to disappear. Leave the execution role in place during cleanup so Lambda can release that interface. The preflight cost calculation was an estimate. Resource deletion alone cannot establish the final charge.
