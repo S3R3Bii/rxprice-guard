@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RxPrice Guard | Acquisition cost lookup</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; font:1rem/1.55 system-ui,sans-serif; background:#f2f6f5; color:#173035; overflow-wrap:anywhere }
+header { background:#143b3e; color:white; padding:1.5rem max(1rem,calc((100% - 66rem)/2)); border-bottom:4px solid #75b9a8 }
+header p { color:#c5deda; margin:0 }
+main { max-width:69rem; margin:auto; padding:1.5rem }
+h1,h2,h3 { margin:0 0 .5rem; line-height:1.25 }
+h1 { font-size:1.6rem }
+h2 { font-size:1.2rem }
+h3 { font-size:1.05rem }
+p { margin:.5rem 0 }
+.notice { background:#fff8e8; border-left:4px solid #94630e; padding:1rem 1.25rem }
+.grid,#compare-output { display:grid; gap:1.25rem; grid-template-columns:minmax(0,21rem) minmax(0,1fr); margin:1.25rem 0 }
+#compare-output { grid-template-columns:repeat(2,minmax(0,1fr)); margin:0 }
+section { background:white; padding:1.4rem; border:1px solid #d3e1dd; border-radius:1rem; min-width:0 }
+article { border-top:1px solid #d3e1dd; padding:.9rem 0; min-width:0 }
+article h3 { font-size:.95rem; color:#425f63 }
+article strong { display:block; background:#fff6de; color:#634508; padding:.6rem .8rem; border-radius:.4rem }
+article[data-status=ok] strong { background:#e2f2ec; color:#134f46 }
+.amount { font-size:1.18rem; font-weight:700; font-variant-numeric:tabular-nums }
+article details[open] { border-block:1px solid #d3e1dd }
+label { display:block; font-weight:650; margin:1rem 0 .25rem }
+input,select,button { display:block; font:inherit; border:1px solid #5e7975; color:#173035; background:white;
+  border-radius:.5rem; width:100%; min-width:0; min-height:44px; padding:.6rem .8rem }
+button { border:none; background:#1a665e; color:white; font-weight:700; margin:.9rem 0; cursor:pointer; white-space:normal }
+button:hover { background:#104c47 }
+:focus-visible { outline:3px solid #004d9b; outline-offset:3px }
+.hint,dt,footer { color:#425f63; font-size:.92rem }
+[role=status] { display:inline-block; background:#f4efe2; color:#614817; font-weight:650; padding:.4rem .8rem; border-radius:.4rem; margin:.65rem 0 1rem }
+/* Keep the completed announcement available to assistive technology without repeating the result visually. */
+[role=status][data-ready=yes] { position:absolute; inset-inline:0; height:1px; overflow:hidden; clip-path:inset(50%); margin:0; padding:0 }
+dl { display:grid; grid-template-columns:minmax(6rem,35%) minmax(0,1fr); gap:.5rem; margin:.8rem 0 }
+dd { margin:0; font-weight:600 }
+details { margin:.8rem 0 }
+summary { color:#104c47; font-weight:650; cursor:pointer; padding:.6rem 0; min-height:44px }
+#comparison { max-width:21rem }
+footer { padding:1.25rem 0 }
+@media(max-width:49rem) {
+  main,section { padding:1rem }
+  .grid,#compare-output,dl { grid-template-columns:minmax(0,1fr) }
+  dl { row-gap:0 }
+  dd { margin-bottom:.45rem }
+}
+</style>
+</head>
+<body>
+<header>
+<h1>RxPrice Guard</h1>
+<p>Pharmacy acquisition costs · Local prototype</p>
+</header>
+<main>
+<div class="notice">
+  <strong>Does this reference cover the service date?</strong>
+  The default example uses fictional data. A partial file can show an unverified candidate only.
+  NADAC estimates pharmacy acquisition costs. Patient prices may differ.
+  Do not use these results for care or payment decisions.
+</div>
+<noscript>JavaScript is required to check the local reference.</noscript>
+<div class="grid">
+<section aria-labelledby="lookup-title">
+  <h2 id="lookup-title">Reference lookup</h2>
+  <form id="form" aria-labelledby="lookup-title" autocomplete="off">
+    <label for="ndc">National Drug Code (NDC)</label>
+    <input id="ndc" inputmode="numeric" value="00000000001" pattern="[0-9]{11}" required aria-describedby="ndc-help" title="Enter exactly 11 digits, including leading zeros">
+    <p class="hint" id="ndc-help">Enter 11 digits, including leading zeros.</p>
+    <label for="effective">Service date</label>
+    <input id="effective" type="date" value="2026-01-07" required aria-describedby="service-help">
+    <p class="hint" id="service-help">The day the reference needs to cover.</p>
+    <label for="knowledge">Knowledge date</label>
+    <input id="knowledge" type="date" value="2026-12-30" required aria-describedby="knowledge-help">
+    <p class="hint" id="knowledge-help">Only files observed by this date can count.</p>
+    <label for="unit">Expected pricing unit</label>
+    <select id="unit" required>
+      <option value="EA">EA · Each</option>
+      <option value="ML">ML · Milliliter</option>
+      <option value="GM">GM · Gram</option>
+    </select>
+    <button type="submit" id="check-button" aria-controls="result">Check reference</button>
+  </form>
+  <p class="hint">Use public or synthetic inputs only. The analyst role is simulated. Anyone can set the demo header.</p>
+</section>
+<section aria-labelledby="result-title">
+  <h2 id="result-title">Lookup result</h2>
+  <div id="status" role="status" aria-live="polite" aria-atomic="true">Awaiting lookup</div>
+  <div id="result" aria-busy="false"></div>
+  <h3>How to read a missing rate</h3>
+  <p class="hint">A code missing from a partial file may still have a rate elsewhere. A snapshot for an earlier day cannot confirm coverage on the service date.</p>
+  <h3>Try another case</h3>
+  <p class="hint">On January 7, 2026, use 00000000002 for a duplicate or 00000000003 for conflicting values in the synthetic demo. The optional partial CMS file uses 24385005452.</p>
+</section>
+</div>
+<section aria-labelledby="compare-title">
+  <h2 id="compare-title">Compare service dates</h2>
+  <p class="hint" id="compare-help">Check both dates using the code, knowledge date and unit above. A missing rate on either day prevents a price comparison.</p>
+  <form id="comparison" aria-labelledby="compare-title" autocomplete="off">
+    <label for="compare-date">Second service date</label>
+    <input id="compare-date" type="date" value="2026-01-08" aria-describedby="compare-help" required>
+    <button type="submit" id="compare-button" aria-controls="compare-output">Compare dates</button>
+  </form>
+  <div id="compare-status" role="status" aria-live="polite" aria-atomic="true">Awaiting comparison</div>
+  <div id="compare-output" aria-busy="false"></div>
+</section>
+<footer>Both AWS deployments rolled back before an end-to-end test. This dashboard uses the local demo API.</footer>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const value = id => byId(id).value;
+const messages = new Map([
+  ['ok', 'Synthetic reference available'],
+  ['partial_evidence', 'Partial evidence. Candidate only. No validated rate.'],
+  ['unavailable', 'No eligible snapshot by the knowledge date.'],
+  ['stale', 'Stale snapshot. Coverage on this date is unverified.'],
+  ['unmatched_or_uncovered', 'No matching row in the available data.'],
+  ['duplicate', 'Duplicate rows. Verify the source before using a rate.'],
+  ['conflict', 'Conflicting records. Reconcile the source before using a rate.'],
+  ['unit_mismatch', 'Pricing units differ. Check the requested unit.']
+]);
+
+function validDay(s) {
+  return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+    Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;
+}
+
+// Refuse to display an amount if the response cannot be tied to this request.
+function describe(data, query) {
+  const invalid = {message:'Incomplete response. No rate shown.'};
+  if (!data || !messages.has(data.status)) return invalid;
+  const message = messages.get(data.status);
+  const candidate = data.status === 'partial_evidence';
+  if (!candidate && data.status !== 'ok') {
+    if (data.status === 'conflict' && Array.isArray(data.source_hashes)) {
+      return {message:'Conflicting file versions. Resolve the source revision before using a rate.', data};
+    }
+    return {message, data};
+  }
+  const price = candidate ? data.candidate_price : data.nadac_per_unit;
+  const unit = candidate ? data.candidate_unit : data.unit;
+  const annual = ['annual_sha256', 'source_record_count', 'held_count', 'csv_record_number']
+    .some(key => key in data);
+  if (annual && (!candidate || data.source_kind !== 'cms' ||
+      typeof data.annual_sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(data.annual_sha256) ||
+      !Number.isSafeInteger(data.source_record_count) || !Number.isSafeInteger(data.held_count) ||
+      data.held_count < 0 || data.record_count + data.held_count !== data.source_record_count ||
+      !Number.isSafeInteger(data.page_offset) || data.page_offset < 0 ||
+      !Number.isSafeInteger(data.reported_count) || data.page_offset + data.source_record_count > data.reported_count ||
+      !Number.isSafeInteger(data.csv_record_number) ||
+      data.csv_record_number !== data.page_offset + data.record_index ||
+      typeof data.source_url !== 'string' || !data.source_url.startsWith('https://') ||
+      typeof data.reason !== 'string' || !data.reason.trim())) return invalid;
+  if (candidate) {
+    if (!['synthetic','cms'].includes(data.source_kind) ||
+        data.complete_source !== false || 'nadac_per_unit' in data ||
+        data.ndc !== query.ndc) return invalid;
+  } else if (data.ndc !== query.ndc || data.complete_source !== true || 'candidate_price' in data ||
+             data.source_kind !== 'synthetic' || data.source_url !== null ||
+             data.record_count !== data.reported_count || data.page_offset !== 0) return invalid;
+  const published = data.source_publication_date;
+  if (published !== null && (!validDay(published) || published < data.snapshot_as_of ||
+      published > data.observed_on)) return invalid;
+  if (data.snapshot_as_of !== query.effective_date || query.unit !== unit ||
+      !validDay(data.observed_on) || data.observed_on > query.knowledge_date ||
+      data.observed_on < data.snapshot_as_of || !validDay(data.effective_date) ||
+      data.effective_date > data.snapshot_as_of ||
+      !Number.isSafeInteger(data.revision) || data.revision < 1 ||
+      !Number.isSafeInteger(data.record_index) || !Number.isSafeInteger(data.record_count) ||
+      data.record_count < 1 || data.record_index < 1 ||
+      data.record_index > (annual ? data.source_record_count : data.record_count) ||
+      typeof data.source_sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(data.source_sha256) ||
+      typeof price !== 'string' || !/^\d{1,12}(\.\d{1,12})?$/.test(price) || !/[1-9]/.test(price)) return invalid;
+  return {message, data, amount:(candidate ? 'Unverified candidate ' : 'Synthetic reference ') + price + ' per ' + unit};
+}
+
+async function lookup(query) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch('/lookup', {
+      method:'POST', signal:controller.signal, cache:'no-store', redirect:'error',
+      headers:{'Content-Type':'application/json','X-Demo-Role':'analyst'}, body:JSON.stringify(query)
+    });
+    if (!response.ok) {
+      if (response.status === 403) return {message:'Access denied. Check the demo role.'};
+      if (response.status === 400) return {message:'Request rejected. Check the inputs.'};
+      return {message:'Service unavailable. Try again later.'};
+    }
+    return describe(await response.json(), query);
+  } catch {
+    return {message:'Lookup failed. Check the local service and try again.'};
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function node(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+function show(query, reply) {
+  const card = document.createElement('article');
+  card.setAttribute('data-status', reply.data?.status || 'error');
+  card.append(node('h3','Service date ' + query.effective_date), node('strong',reply.message));
+  if (reply.amount) {
+    const amount = node('p',reply.amount);
+    amount.setAttribute('class','amount');
+    card.append(amount);
+  }
+  if (reply.data?.status === 'partial_evidence' && typeof reply.data.reason === 'string') {
+    card.append(node('p',reply.data.reason));
+  }
+  card.append(node('p','NDC ' + query.ndc + ' · Known by ' + query.knowledge_date + ' · ' + query.unit));
+  const data = reply.data;
+  if (!data || !data.snapshot_as_of) return card;
+  const details = document.createElement('details');
+  const list = document.createElement('dl');
+  const annual = typeof data.annual_sha256 === 'string';
+  const fields = [
+    ['Snapshot date',data.snapshot_as_of], ['Effective date',data.effective_date],
+    ['Observed on',data.observed_on], ['Published on',data.source_publication_date || 'Unknown'],
+    ['Source unit',data.source_unit], [Array.isArray(data.source_hashes) ? 'File versions' : 'Matching rows',data.count],
+    ['Revision',data.revision], [annual ? 'Rows retained' : 'Rows in file',data.record_count],
+    ['Rows in weekly slice',data.source_record_count], ['Rows held',data.held_count],
+    ['Reported rows',data.reported_count],
+    ['Page offset',data.page_offset], ['Source type',data.source_kind], ['Resource ID',data.resource_id],
+    [annual ? 'Weekly row' : 'Source row',data.record_index],
+    ['Annual CSV row after header',data.csv_record_number], ['Source',data.source_url],
+    [annual ? 'Weekly SHA-256' : 'File SHA-256',data.source_sha256],
+    ['Annual SHA-256',data.annual_sha256]
+  ];
+  if (Array.isArray(data.source_hashes)) {
+    for (const hash of data.source_hashes) fields.push(['Version SHA-256',hash]);
+  }
+  if (Array.isArray(data.record_indices)) {
+    fields.push(['Source rows',data.record_indices.filter(Number.isSafeInteger).join(', ')]);
+  }
+  for (const [label, item] of fields) {
+    if (typeof item === 'string' || Number.isInteger(item)) list.append(node('dt',label),node('dd',String(item)));
+  }
+  details.append(node('summary','Source details for ' + query.effective_date),list);
+  card.append(details);
+  return card;
+}
+
+// Invalidate pending callbacks on edits, even if the user re-enters the same text.
+function panel(statusId, outputId) {
+  const status = byId(statusId), output = byId(outputId);
+  let generation = 0;
+  function clear(message, busy) {
+    generation++;
+    output.setAttribute('aria-busy',String(busy));
+    output.replaceChildren();
+    status.setAttribute('data-ready', 'no');
+    status.textContent = message;
+  }
+  return {
+    reset() {
+      if (generation) clear('Inputs changed. Check again.',false);
+    },
+    async run(dates) {
+      clear('Checking evidence…',true);
+      const issued = generation;
+      const queries = dates.map(effective_date => ({
+        ndc:value('ndc'), unit:value('unit'), knowledge_date:value('knowledge'), effective_date
+      }));
+      const replies = await Promise.all(queries.map(lookup));
+      if (generation !== issued) return;
+      replies.forEach((reply,i) => output.append(show(queries[i],reply)));
+      output.setAttribute('aria-busy','false');
+      status.setAttribute('data-ready', 'yes');
+      status.textContent = replies.map((reply,i) =>
+        [dates[i], reply.message, reply.amount, reply.data?.status === 'partial_evidence' && reply.data.reason]
+          .filter(Boolean).join(' · ')).join(' / ');
+    }
+  };
+}
+
+const form = byId('form'), comparison = byId('comparison');
+const single = panel('status','result'), pair = panel('compare-status','compare-output');
+for (const event of ['input','change']) {
+  form.addEventListener(event, () => { single.reset(); pair.reset(); });
+  comparison.addEventListener(event, pair.reset);
+}
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (form.reportValidity()) return single.run([value('effective')]);
+});
+comparison.addEventListener('submit', event => {
+  event.preventDefault();
+  if (form.reportValidity() && comparison.reportValidity()) return pair.run([value('effective'), value('compare-date')]);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Private API draft. The stack rolled back. No end-to-end cloud test ran.
+Parameters:
+  VpcEndpointId:
+    Type: String
+    AllowedPattern: 'vpce-[0-9a-f]+'
+  SnapshotBucket:
+    Type: String
+  SnapshotKey:
+    Type: String
+    Default: snapshots/nadac.sqlite
+  SnapshotVersion:
+    Type: String
+    MinLength: 1
+  SnapshotSHA:
+    Type: String
+    AllowedPattern: '[0-9a-f]{64}'
+  AllowedPrincipal:
+    Type: String
+    MinLength: 1
+Resources:
+  PrivateApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: dev
+      EndpointConfiguration:
+        Type: PRIVATE
+        VPCEndpointIds:
+          - !Ref VpcEndpointId
+      Auth:
+        DefaultAuthorizer: AWS_IAM
+        ResourcePolicy:
+          CustomStatements:
+            - Effect: Allow
+              Principal: '*'
+              Action: execute-api:Invoke
+              Resource: execute-api:/*
+            - Effect: Deny
+              Principal: '*'
+              Action: execute-api:Invoke
+              Resource: execute-api:/*
+              Condition:
+                StringNotEquals:
+                  aws:SourceVpce: !Ref VpcEndpointId
+  LookupRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: SnapshotReadAndLogs
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObjectVersion
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${SnapshotBucket}/${SnapshotKey}'
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-lookup:*'
+  LookupLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-lookup'
+      RetentionInDays: 7
+  LookupFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-lookup'
+      CodeUri: cloud/
+      Handler: handler.handler
+      Runtime: python3.14
+      Role: !GetAtt LookupRole.Arn
+      Timeout: 15
+      MemorySize: 128
+      ReservedConcurrentExecutions: 1
+      Environment:
+        Variables:
+          SNAPSHOT_BUCKET: !Ref SnapshotBucket
+          SNAPSHOT_KEY: !Ref SnapshotKey
+          SNAPSHOT_VERSION: !Ref SnapshotVersion
+          SNAPSHOT_SHA256: !Ref SnapshotSHA
+          ALLOWED_PRINCIPAL: !Ref AllowedPrincipal
+      Events:
+        Lookup:
+          Type: Api
+          Properties:
+            RestApiId: !Ref PrivateApi
+            Path: /lookup
+            Method: post

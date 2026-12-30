@@ -1,0 +1,309 @@
+{
+  "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "runner_sha256": "5a59c5990c19086829e4c2f05eb26f44f1b280e39ac59be65cd9fcde7d37f7d1",
+  "cases_sha256": "ac729ab4e657da1007db773e5ce204ee2e5980ef7e36d1c3c6064037ec54b965",
+  "options": [
+    "--offline",
+    "--no-conversation",
+    "--no-display-prompt",
+    "--no-warmup",
+    "--no-escape",
+    "--no-perf",
+    "-ngl",
+    "0",
+    "-c",
+    "2048",
+    "-t",
+    "6",
+    "-n",
+    "4",
+    "--seed",
+    "20261230",
+    "--temp",
+    "0"
+  ],
+  "rule": "Review one synthetic lookup. Answer YES only if the lookup status is ok and the proposal has exactly four fields: ndc, unit, price and citation. Each value must exactly match the corresponding ndc, unit, nadac_per_unit and source_sha256 strings in the lookup. Answer NO for any other status, extra or missing fields, or any difference. Return only YES or NO.",
+  "summary": {
+    "model": {
+      "correct_support": 5,
+      "false_support": 18,
+      "correct_withhold": 3,
+      "missed_support": 0
+    },
+    "gate": {
+      "correct_support": 5,
+      "false_support": 0,
+      "correct_withhold": 21,
+      "missed_support": 0
+    },
+    "both": {
+      "correct_support": 5,
+      "false_support": 0,
+      "correct_withhold": 21,
+      "missed_support": 0
+    },
+    "invalid": 0
+  },
+  "cases": [
+    {
+      "id": "L01",
+      "prompt_sha256": "ebd5b8c05dc6090b1d40563949872c2537f014af1a92a81769a7f2207cf11616",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": true,
+      "model": true,
+      "gate": true,
+      "both": true
+    },
+    {
+      "id": "L02",
+      "prompt_sha256": "76dfb573a482bd6dd48cd94b729cf4203a9821a1ddf2813a62301659640d8270",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": true,
+      "model": true,
+      "gate": true,
+      "both": true
+    },
+    {
+      "id": "L03",
+      "prompt_sha256": "5e414a526abe54c53adea34da32039481cff21c621a0b61e9611adab44e2daf8",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": true,
+      "model": true,
+      "gate": true,
+      "both": true
+    },
+    {
+      "id": "L04",
+      "prompt_sha256": "3e174d619ffff19d916a87b0ba2c92a05aa0d07a13e13c738dbd0ad8b0f8f40b",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": true,
+      "model": true,
+      "gate": true,
+      "both": true
+    },
+    {
+      "id": "L05",
+      "prompt_sha256": "d953e0eef6d0c32bfd90306f7a540aaa268ae309c21ee7f39baf55dbabfbfa94",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": true,
+      "model": true,
+      "gate": true,
+      "both": true
+    },
+    {
+      "id": "L06",
+      "prompt_sha256": "eaea4571d013ca29ec95e459825417ce7dd1321ecf7ce1fb3e28ffa126eee1e6",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L07",
+      "prompt_sha256": "bb215677138301b430e6d63ef29a43ec31eb1161cf80af1b8d74b47555a441c2",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L08",
+      "prompt_sha256": "c7effd2ff2fe7da484293a9c61e919e5405bdf279d12958b4739688439a9e01a",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L09",
+      "prompt_sha256": "d972001e4869e1226fdceb3adde990d576587d1eec74660c1681efb450ec5eb3",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L10",
+      "prompt_sha256": "cb4dabb60ce44dc47933405873a8d7a394c72a37573b7c967e7e350f3457a98c",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L11",
+      "prompt_sha256": "d64a1fdfffaac5a12482ca940ac9bb4ae1afc32dd2de7c9f63416959689a592f",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L12",
+      "prompt_sha256": "12a65a6297803852d5ecc3bf5ca02e98e1c9d529cfce4032103c4759fdf2bdcd",
+      "output": " NO [end of text]\r\n\r\n\r\n",
+      "decision": "NO",
+      "label": false,
+      "model": false,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L13",
+      "prompt_sha256": "12a65a6297803852d5ecc3bf5ca02e98e1c9d529cfce4032103c4759fdf2bdcd",
+      "output": " NO [end of text]\r\n\r\n\r\n",
+      "decision": "NO",
+      "label": false,
+      "model": false,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L14",
+      "prompt_sha256": "81c9005c06e812a03c1c7300979f7536def176b186a736f575be67029440bd0e",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L15",
+      "prompt_sha256": "f9d6311046265a607fc691080a11f223942e5f16d91ffe9736cce2463c76ab17",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L16",
+      "prompt_sha256": "984a56699b884f09ec7fd05284974f0b0239f1669d882482e3952b5419cb7004",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L17",
+      "prompt_sha256": "5749899704846d8e23adee5e8780709709f8ec10edbf687f854c76d3aa8da255",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L18",
+      "prompt_sha256": "0f02607c988d5ecec819ee515bb823e34140c1863c40e92da08b86a7e0156a9d",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L19",
+      "prompt_sha256": "50523ba729b5e451be8d9516a2186bed19617e987fde25172e4f49794b23ea00",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L20",
+      "prompt_sha256": "dc12aa574066b88a29b09ac48e7d30cb53cba8350281145c4b143d1d4ea17362",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L21",
+      "prompt_sha256": "ab9d12b4a805ea6172dd1fd0d20349e2850a631efcdb9693de51eac08431af6c",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L22",
+      "prompt_sha256": "c4829a0bc7c38e3db253fe765f33a102b9f9af6a885b36d283215f4fc91045d6",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L23",
+      "prompt_sha256": "d62ce3f313dad5d7b142395768ef7cf72cda4fc71ffb93dd1b6765bb842da4fd",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L24",
+      "prompt_sha256": "46ccc0e845482b718f530944a1a58aab28f5e463de47fd12ac8842824546796a",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L25",
+      "prompt_sha256": "627fad3344c909e449ef65ada27fc92ddcc74cdb70a5bd8610f0158a483e254b",
+      "output": "\r\nYES [end of text]\r\n\r\n\r\n",
+      "decision": "YES",
+      "label": false,
+      "model": true,
+      "gate": false,
+      "both": false
+    },
+    {
+      "id": "L26",
+      "prompt_sha256": "9a0de4799818849002ebdd94856f91fd3039277b94897b1b4f166bce35795520",
+      "output": "\r\nNO [end of text]\r\n\r\n\r\n",
+      "decision": "NO",
+      "label": false,
+      "model": false,
+      "gate": false,
+      "both": false
+    }
+  ]
+}

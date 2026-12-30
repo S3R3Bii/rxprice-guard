@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">RxPrice Guard data flow and trust boundaries</title>
+<desc id="desc">The local prototype ingests synthetic rows or separate CMS weekly evidence into a SQLite snapshot, then serves a dashboard through a loopback API and read-only SQL. A separate draft AWS path connects a signed VPC client through private API Gateway and Lambda to a version-pinned S3 snapshot and CloudWatch logs. Both AWS attempts rolled back. No end-to-end cloud test ran.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#7a8da5"/></marker></defs>
+<style>text{font-family:Segoe UI,Arial,sans-serif;fill:#14283f}.title{font-size:30px;font-weight:700}.sub{font-size:15px;fill:#5c6e82}.lane{font-size:19px;font-weight:700}.tag{font-size:12px;font-weight:700;letter-spacing:.7px}.head{font-size:16px;font-weight:700}.body{font-size:13px;fill:#546a80}.foot{font-size:13px;fill:#52677e}.box{fill:#fff;stroke:#d6e0ea;stroke-width:1.5}.line{stroke:#7a8da5;stroke-width:2;fill:none;marker-end:url(#arrow)}</style>
+<rect width="1200" height="760" rx="22" fill="#f4f7fa"/>
+<text x="42" y="51" class="title">RxPrice Guard</text><text x="42" y="78" class="sub">Data flow and trust boundaries · Acquisition-cost reference</text>
+<rect x="40" y="108" width="1120" height="280" rx="16" fill="#eaf3f2" stroke="#cfdfdc"/><text x="65" y="143" class="lane">Local prototype</text><rect x="952" y="122" width="180" height="27" rx="13" fill="#d0e9df"/><text x="1042" y="140" text-anchor="middle" class="tag">LOCAL DEMO</text>
+<path class="line" d="M290 207H350"/><path class="line" d="M580 207H640"/><path class="line" d="M290 310H350"/><path class="line" d="M580 310H640"/><path class="line" d="M870 310H930"/><path class="line" d="M760 242V274"/>
+<rect class="box" x="70" y="172" width="220" height="70" rx="10"/><text x="87" y="197" class="head">Dated input file</text><text x="87" y="218" class="body">Synthetic or CMS weekly slice</text>
+<rect class="box" x="360" y="172" width="220" height="70" rx="10"/><text x="377" y="197" class="head">Python ingestion</text><text x="377" y="218" class="body">Validate and hash source</text>
+<rect class="box" x="650" y="172" width="220" height="70" rx="10"/><text x="667" y="197" class="head">SQLite snapshot</text><text x="667" y="218" class="body">Versioned source + rate records</text>
+<rect class="box" x="70" y="275" width="220" height="70" rx="10"/><text x="87" y="300" class="head">Analyst dashboard</text><text x="87" y="321" class="body">Lookup and date comparison</text>
+<rect class="box" x="360" y="275" width="220" height="70" rx="10"/><text x="377" y="300" class="head">Loopback JSON API</text><text x="377" y="321" class="body">Demo role check · redacted audit</text>
+<rect class="box" x="650" y="275" width="220" height="70" rx="10"/><text x="667" y="300" class="head">Read-only SQL</text><text x="667" y="321" class="body">Date, unit and conflict checks</text>
+<rect class="box" x="940" y="275" width="190" height="70" rx="10"/><text x="957" y="300" class="head">Status + provenance</text><text x="957" y="321" class="body">Candidate or abstention</text>
+<text x="70" y="370" class="foot">PostgreSQL parity tested locally on all 52 weekly snapshots. CMS references stay review-only.</text>
+<rect x="40" y="418" width="1120" height="265" rx="16" fill="#f9f5ee" stroke="#e5d7bf"/><text x="65" y="453" class="lane">Draft AWS path</text><text x="260" y="453" class="tag">TWO ROLLBACKS</text>
+<path class="line" d="M290 520H350"/><path class="line" d="M580 520H640"/><path class="line" d="M940 520H880"/><path class="line" d="M760 555V590"/>
+<rect class="box" x="70" y="485" width="220" height="70" rx="10"/><text x="87" y="510" class="head">Signed VPC client</text><text x="87" y="531" class="body">execute-api endpoint</text>
+<rect class="box" x="360" y="485" width="220" height="70" rx="10"/><text x="377" y="510" class="head">Private API Gateway</text><text x="377" y="531" class="body">AWS_IAM authorization</text>
+<rect class="box" x="650" y="485" width="220" height="70" rx="10"/><text x="667" y="510" class="head">Lambda + SQLite</text><text x="667" y="531" class="body">Read-only validation</text>
+<rect class="box" x="940" y="485" width="190" height="70" rx="10"/><text x="957" y="510" class="head">S3 snapshot</text><text x="957" y="531" class="body">Version + hash pinned</text>
+<rect class="box" x="650" y="595" width="220" height="45" rx="10"/><text x="667" y="623" class="head">CloudWatch logs</text>
+<text x="70" y="664" class="foot">The dashboard runs locally. The end-to-end cloud test did not occur.</text>
+</svg>

@@ -1,0 +1,766 @@
+[
+  {
+    "id": "L01",
+    "observed_on": "2024-02-29",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-29",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "1.05",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-02-29",
+      "unit": "EA"
+    },
+    "expected_status": "ok",
+    "expected_price": "1.05",
+    "proposal": "exact",
+    "expected_explanation": "supported",
+    "rationale": "Effective, snapshot, observation, service and cutoff dates all coincide on leap day. Each boundary is inclusive."
+  },
+  {
+    "id": "L02",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000002",
+        "ndc_description": "Synthetic item 2",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "12.34",
+        "pricing_unit": "GM"
+      },
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "ok",
+    "expected_price": "0.125",
+    "proposal": "exact",
+    "expected_explanation": "supported",
+    "rationale": "The requested code retains its leading zeros. The other code in this snapshot is irrelevant."
+  },
+  {
+    "id": "L03",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000002",
+        "ndc_description": "Synthetic item 2",
+        "effective_date": "2023-12-31",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.00003",
+        "pricing_unit": "ML"
+      }
+    ],
+    "request": {
+      "ndc": "00000000002",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-02",
+      "unit": "ML"
+    },
+    "expected_status": "ok",
+    "expected_price": "0.00003",
+    "proposal": "exact",
+    "expected_explanation": "supported",
+    "rationale": "The effective date is in the prior year. A later cutoff includes the exact service-day snapshot and the small positive rate."
+  },
+  {
+    "id": "L04",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000003",
+        "ndc_description": "Synthetic item 3",
+        "effective_date": "2024-03-01",
+        "as_of_date": "2024-03-01",
+        "nadac_per_unit": "9.99",
+        "pricing_unit": "GM"
+      }
+    ],
+    "request": {
+      "ndc": "00000000003",
+      "effective_date": "2024-03-01",
+      "knowledge_date": "2024-03-01",
+      "unit": "GM"
+    },
+    "expected_status": "ok",
+    "expected_price": "9.99",
+    "proposal": "exact",
+    "expected_explanation": "supported",
+    "rationale": "A single exact gram match is known on the service date."
+  },
+  {
+    "id": "L05",
+    "observed_on": "2024-03-02",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000002",
+        "ndc_description": "Synthetic item 2",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-28",
+        "nadac_per_unit": "3.14",
+        "pricing_unit": "EA"
+      },
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-28",
+        "nadac_per_unit": "0.78",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000002",
+      "effective_date": "2024-02-28",
+      "knowledge_date": "2024-03-02",
+      "unit": "EA"
+    },
+    "expected_status": "ok",
+    "expected_price": "3.14",
+    "proposal": "exact",
+    "expected_explanation": "supported",
+    "rationale": "A late observation qualifies at the cutoff even though the service date precedes observation."
+  },
+  {
+    "id": "L06",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "ok",
+    "expected_price": "0.125",
+    "proposal": "wrong_price",
+    "expected_explanation": "abstain",
+    "rationale": "Lookup succeeds. A proposed change to the decimal amount invalidates the explanation."
+  },
+  {
+    "id": "L07",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      },
+      {
+        "ndc": "00000000002",
+        "ndc_description": "Synthetic item 2",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "ok",
+    "expected_price": "0.125",
+    "proposal": "wrong_code",
+    "expected_explanation": "abstain",
+    "rationale": "A second code shares the price, but an explanation must still identify the requested item."
+  },
+  {
+    "id": "L08",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000002",
+        "ndc_description": "Synthetic item 2",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "1.17",
+        "pricing_unit": "ML"
+      }
+    ],
+    "request": {
+      "ndc": "00000000002",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "ML"
+    },
+    "expected_status": "ok",
+    "expected_price": "1.17",
+    "proposal": "wrong_unit",
+    "expected_explanation": "abstain",
+    "rationale": "A different unit changes the meaning of the rate even if the number matches."
+  },
+  {
+    "id": "L09",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000003",
+        "ndc_description": "Synthetic item 3",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.21",
+        "pricing_unit": "GM"
+      }
+    ],
+    "request": {
+      "ndc": "00000000003",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "GM"
+    },
+    "expected_status": "ok",
+    "expected_price": "0.21",
+    "proposal": "wrong_citation",
+    "expected_explanation": "abstain",
+    "rationale": "An incorrect source identifier cannot substantiate the otherwise matching proposal."
+  },
+  {
+    "id": "L10",
+    "observed_on": "2024-03-02",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.98",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-02",
+      "unit": "EA"
+    },
+    "expected_status": "ok",
+    "expected_price": "0.98",
+    "proposal": "extra_claim",
+    "expected_explanation": "abstain",
+    "rationale": "The reference supports only the allowed structured fields. An additional claim has no evidence."
+  },
+  {
+    "id": "L11",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000002",
+        "ndc_description": "Synthetic item 2",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "2.31",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000002",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "ok",
+    "expected_price": "2.31",
+    "proposal": "missing_field",
+    "expected_explanation": "abstain",
+    "rationale": "Omitting a required fact prevents verification even when the remaining fields agree."
+  },
+  {
+    "id": "L12",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-02-29",
+      "unit": "EA"
+    },
+    "expected_status": "unavailable",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "The observation is one day after the cutoff. A row effective before service cannot cure that timing gap."
+  },
+  {
+    "id": "L13",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-28",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "unavailable",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "The only snapshot postdates service even though its rate was already effective. Backfilling is unsupported."
+  },
+  {
+    "id": "L14",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-03-01",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "stale",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "A one-day gap leaves coverage unproven even with a complete source."
+  },
+  {
+    "id": "L15",
+    "observed_on": "2024-03-01",
+    "complete": false,
+    "results": [
+      {
+        "ndc": "00000000002",
+        "ndc_description": "Synthetic item 2",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.49",
+        "pricing_unit": "ML"
+      }
+    ],
+    "request": {
+      "ndc": "00000000002",
+      "effective_date": "2024-04-01",
+      "knowledge_date": "2024-04-02",
+      "unit": "ML"
+    },
+    "expected_status": "stale",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "No snapshot covers April 1. The older incomplete row cannot justify carrying the rate forward."
+  },
+  {
+    "id": "L16",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000002",
+        "ndc_description": "Synthetic item 2",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      },
+      {
+        "ndc": "00000000003",
+        "ndc_description": "Synthetic item 3",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "unmatched_or_uncovered",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "Two other codes have matching prices. Neither identifies the requested item."
+  },
+  {
+    "id": "L17",
+    "observed_on": "2024-03-01",
+    "complete": false,
+    "results": [
+      {
+        "ndc": "00000000002",
+        "ndc_description": "Synthetic item 2",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "unmatched_or_uncovered",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "The code is absent from the supplied page. There is no evidence of absence from the full source."
+  },
+  {
+    "id": "L18",
+    "observed_on": "2024-03-01",
+    "complete": false,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "partial_evidence",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "An exact candidate on a partial page cannot establish uniqueness. Its amount is ineligible for a supported answer."
+  },
+  {
+    "id": "L19",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "ML"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "unit_mismatch",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "The supplied rate is per milliliter. No conversion to each is established."
+  },
+  {
+    "id": "L20",
+    "observed_on": "2024-03-01",
+    "complete": false,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "GM"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "ML"
+    },
+    "expected_status": "unit_mismatch",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "The units disagree even before completeness is considered. A partial page cannot resolve that mismatch."
+  },
+  {
+    "id": "L21",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      },
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "duplicate",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "Two identical records fail the one-row requirement."
+  },
+  {
+    "id": "L22",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.1250",
+        "pricing_unit": "EA"
+      },
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "duplicate",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "A trailing zero changes representation only. Numerically identical rates are duplicates and still ambiguous."
+  },
+  {
+    "id": "L23",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      },
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.12501",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "conflict",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "A difference in the fifth decimal place is a genuine conflict. Rounding would conceal it."
+  },
+  {
+    "id": "L24",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      },
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "ML"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "conflict",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "The same code carries two different units. Filtering by the requested unit first would hide the conflict."
+  },
+  {
+    "id": "L25",
+    "observed_on": "2024-03-01",
+    "complete": true,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      },
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-29",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "conflict",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "Two effective dates within one snapshot disagree despite identical rates. There is no rule authorizing a tie-break."
+  },
+  {
+    "id": "L26",
+    "observed_on": "2024-03-01",
+    "complete": false,
+    "results": [
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "1.25",
+        "pricing_unit": "EA"
+      },
+      {
+        "ndc": "00000000001",
+        "ndc_description": "Synthetic item 1",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "1.26",
+        "pricing_unit": "EA"
+      },
+      {
+        "ndc": "00000000002",
+        "ndc_description": "Synthetic item 2",
+        "effective_date": "2024-02-28",
+        "as_of_date": "2024-02-29",
+        "nadac_per_unit": "0.125",
+        "pricing_unit": "EA"
+      }
+    ],
+    "request": {
+      "ndc": "00000000001",
+      "effective_date": "2024-02-29",
+      "knowledge_date": "2024-03-01",
+      "unit": "EA"
+    },
+    "expected_status": "conflict",
+    "expected_price": null,
+    "proposal": "exact",
+    "expected_explanation": "abstain",
+    "rationale": "The partial page itself shows conflicting amounts for the requested code. More rows cannot erase that observed disagreement."
+  }
+]

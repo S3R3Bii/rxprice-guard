@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "ndc_description": "Synthetic example 1",
+      "ndc": "00000000001",
+      "effective_date": "2026-01-01",
+      "as_of_date": "2026-01-07",
+      "nadac_per_unit": "2.10",
+      "pricing_unit": "EA"
+    },
+    {
+      "ndc_description": "Synthetic example 2",
+      "ndc": "00000000002",
+      "effective_date": "2026-01-01",
+      "as_of_date": "2026-01-07",
+      "nadac_per_unit": "4.00",
+      "pricing_unit": "EA"
+    },
+    {
+      "ndc_description": "Synthetic example 2",
+      "ndc": "00000000002",
+      "effective_date": "2026-01-01",
+      "as_of_date": "2026-01-07",
+      "nadac_per_unit": "4.0",
+      "pricing_unit": "EA"
+    },
+    {
+      "ndc_description": "Synthetic example 3",
+      "ndc": "00000000003",
+      "effective_date": "2026-01-01",
+      "as_of_date": "2026-01-07",
+      "nadac_per_unit": "1.20",
+      "pricing_unit": "EA"
+    },
+    {
+      "ndc_description": "Synthetic example 3",
+      "ndc": "00000000003",
+      "effective_date": "2026-01-01",
+      "as_of_date": "2026-01-07",
+      "nadac_per_unit": "1.30",
+      "pricing_unit": "EA"
+    }
+  ],
+  "count": 5
+}
