@@ -11,6 +11,9 @@ MANIFEST = 'MANIFEST.sha256'
 SHIP = set("""
 .gitattributes .github/workflows/ci.yml .gitignore LICENSE
 private-trial.json test_trial.py build_trial.py AWS-TRIAL.md
+batch.py batch_admin.py batch_csv.py batch_refresh.py batch_source.py check_batch_admin.py
+check_batch_annual.py check_refresh_browser.py edition-2026.json refresh.html refresh_demo.py
+test_batch_csv.py test_batch_refresh.py test_batch_source.py
 followup.py test_followup.py sam_compare.py SAM-COMPARISON.md
 ARCHITECTURE.md CLOUD-REVIEW.md DATA.md LABELS.md README.md RELEASE-PLAN.md REVIEW.md
 annual.py annual_check.py blind_review.py browser_check.py desk.py model_check.py model-results.json

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>RxPrice Guard | Refresh NADAC files</title>
+<style>
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; font:1rem/1.5 system-ui,sans-serif; color:#173035; background:#f2f6f5; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+header { background:#143b3e; color:white; padding:1.35rem max(1rem,calc((100% - 68rem)/2)); border-bottom:4px solid #75b9a8 }
+header p { margin:0 0 .25rem; color:#c5deda; font-weight:650 }
+h1,h2,h3,p,dl,dd { margin:0 }
+h1,h2,h3 { line-height:1.25 }
+h1 { font-size:1.65rem }
+h2 { font-size:1.2rem }
+h3 { font-size:1rem }
+main { max-width:71rem; margin:auto; padding:1.5rem; display:grid; gap:1.2rem; grid-template-columns:minmax(0,1fr) }
+section,dialog { background:white; padding:1.3rem; border:1px solid #d3e1dd; border-radius:1rem; color:inherit; min-width:0 }
+section > * + *,dialog > * + * { margin-top:.95rem }
+.row { display:flex; gap:.75rem; align-items:center; flex-wrap:wrap; justify-content:space-between }
+.row > * { min-width:0 }
+.columns { display:grid; gap:1.2rem; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) }
+.hint,dt,footer { color:#425f63; font-size:.92rem }
+#status,#result { background:#e7f3ef; color:#134f46; padding:.8rem 1rem; border-left:4px solid #1a665e }
+#status[data-warn=yes],#result[data-warn=yes] { background:#fff6de; color:#634508; border-color:#94630e }
+.badge { display:inline-block; background:#edf2f2; padding:.25rem .75rem; border-radius:1.5rem; color:#314b4d; font-size:.92rem; font-weight:700 }
+.badge[data-state=current],.badge[data-state=enabled] { background:#e2f2ec; color:#134f46 }
+.badge[data-state=stale],.badge[data-state=invalid] { background:#fff6de; color:#634508 }
+dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem }
+dd { font-weight:650 }
+#counts { border-block:1px solid #d3e1dd; padding:1rem 0; grid-template-columns:repeat(3,minmax(0,1fr)) }
+#counts dd { font-size:1.25rem }
+button,input,select { min-height:44px; font:inherit; color:inherit; background:white; border:1px solid #5e7975; padding:.55rem .8rem; border-radius:.5rem; min-width:0; max-width:100% }
+input,select { width:100%; display:block; margin-top:.3rem }
+button { cursor:pointer; color:white; font-weight:700; background:#1a665e; border-color:#1a665e }
+button.secondary { color:#15554f; background:white; border-color:#62938a }
+button:hover:not(:disabled) { color:white; background:#104c47 }
+button:disabled { cursor:wait; color:#516966; background:#e8eeed; border-color:#c3d0cf }
+label,summary { font-weight:650 }
+summary { cursor:pointer; padding:.65rem 0; color:#104c47; min-height:44px }
+:focus-visible { outline:3px solid #004d9b; outline-offset:3px }
+#schedule { display:grid; gap:.9rem }
+.toggle { display:flex; align-items:center; gap:.65rem; min-height:44px; cursor:pointer }
+.toggle input { width:1.4rem; height:1.4rem; min-height:0; margin:0; accent-color:#1a665e }
+#form { display:grid; grid-template-columns:1.3fr .9fr 1.2fr 1.2fr auto; align-items:end; gap:.75rem }
+#form label { min-width:0 }
+code { font-family:ui-monospace,monospace; font-size:.92em; overflow-wrap:anywhere }
+#result dl { margin-top:.7rem }
+ul,ol { list-style:none; padding:0; margin:0 }
+li { border-top:1px solid #d3e1dd; padding:.9rem 0; display:grid; gap:.4rem; grid-template-columns:minmax(0,1fr) }
+li button { justify-self:start }
+dialog { width:min(30rem,92%); max-height:90vh }
+dialog::backdrop { background:rgb(10 35 34 / 55%) }
+@media(max-width:62rem) {
+  #form { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #counts { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:49rem) {
+  main,section { padding:1rem }
+  .columns { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:32rem) {
+  #form,dl,#counts { grid-template-columns:minmax(0,1fr) }
+  #counts div { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; flex-wrap:wrap }
+  button { width:100% }
+}
+</style>
+</head>
+<body>
+<header>
+  <p>RxPrice Guard · Local administration</p>
+  <h1>Refresh NADAC reference files</h1>
+</header>
+<main>
+  <noscript>Enable JavaScript to use the local refresh controls.</noscript>
+  <div class="row">
+    <p id="source">Checking the configured source…</p>
+    <button class="secondary" id="reload" type="button">Reload status</button>
+  </div>
+  <p role="status" id="status" aria-live="polite" aria-atomic="true">Reading local status…</p>
+  <div class="columns">
+    <section aria-labelledby="snapshot-title">
+      <div class="row"><h2 id="snapshot-title">Active snapshot</h2><span id="freshness" class="badge">Checking</span></div>
+      <p class="hint" id="advice"></p>
+      <dl id="counts">
+        <div><dt>Rows indexed</dt><dd id="indexed">—</dd></div>
+        <div><dt>Rows withheld</dt><dd id="withheld">—</dd></div>
+        <div><dt>Weekly snapshots</dt><dd id="slices">—</dd></div>
+      </dl>
+      <dl>
+        <div><dt>Latest as-of date</dt><dd id="newest">—</dd></div>
+        <div><dt>File observed</dt><dd id="observed">—</dd></div>
+        <div><dt>Last attempt · UTC</dt><dd id="last-attempt">—</dd></div>
+        <div><dt>Last success · UTC</dt><dd id="last-success">—</dd></div>
+      </dl>
+      <details>
+        <summary>Show source and file fingerprint</summary>
+        <p id="uri"></p>
+        <p class="hint" id="published"></p>
+        <p class="hint">File SHA-256</p>
+        <code id="digest">—</code>
+      </details>
+      <button id="refresh" type="button" disabled>Refresh now</button>
+      <p class="hint">Check the operator-approved file once. A failed import leaves the last good snapshot in place. Manual refresh works with scheduling off.</p>
+    </section>
+    <section aria-labelledby="schedule-title">
+      <div class="row"><h2 id="schedule-title">Scheduled refresh</h2><span id="mode" class="badge">Checking</span></div>
+      <p id="schedule-help" class="hint">Off by default. Enabling this setting lets an external command check for a due refresh. This page starts no background pulls and creates no cloud resources.</p>
+      <form id="schedule" autocomplete="off">
+        <label class="toggle"><input type="checkbox" id="enabled" aria-describedby="schedule-help" disabled>Allow scheduled refreshes</label>
+        <label for="interval">Check interval in hours (1–168)
+          <input type="number" id="interval" min="1" max="168" step="1" required disabled>
+        </label>
+        <button type="submit" id="save" disabled>Save settings</button>
+      </form>
+      <p><span class="hint">Next eligible check · UTC</span><br><strong id="due">—</strong></p>
+      <button type="button" id="tick" class="secondary" disabled>Run due check</button>
+      <p class="hint">Uses the saved settings. Skips the import if scheduling is off or the next check is still ahead.</p>
+    </section>
+  </div>
+  <section aria-labelledby="lookup-title">
+    <h2 id="lookup-title">Check a dated reference</h2>
+    <p class="hint" id="lookup-help">The service date selects the snapshot. The knowledge date excludes files observed later. An effective date alone cannot establish when an analyst could see a cost.</p>
+    <form id="form" autocomplete="off" aria-describedby="lookup-help">
+      <label for="ndc">NDC (11 digits)<input id="ndc" inputmode="numeric" required pattern="[0-9]{11}" title="Enter 11 digits, including leading zeros"></label>
+      <label for="unit">Pricing unit<select id="unit"><option value="EA">EA · Each</option><option value="GM">GM · Gram</option><option value="ML">ML · Milliliter</option></select></label>
+      <label for="effective">Service date<input id="effective" type="date" required></label>
+      <label for="knowledge">Knowledge date<input id="knowledge" type="date" required></label>
+      <button id="check-button" type="submit" disabled>Check reference</button>
+    </form>
+    <p id="example" class="hint" hidden>For the fictional example, compare January 7 and January 14, 2026. Set both dates to the same day, then move the knowledge date back to see which evidence was available.</p>
+    <div id="result" role="status" aria-live="polite" aria-atomic="true">Awaiting lookup</div>
+  </section>
+  <div class="columns">
+    <section aria-labelledby="history-title">
+      <h2 id="history-title">Retained snapshots</h2>
+      <p class="hint">Check the file fingerprint before restoring an earlier version. The active selection determines what the lookup can use.</p>
+      <ul id="history" aria-label="Retained snapshots"></ul>
+    </section>
+    <section aria-labelledby="events-title">
+      <h2 id="events-title">Refresh activity</h2>
+      <p class="hint">Recent events, newest first. All times are UTC.</p>
+      <ol id="events" aria-label="Recent refresh events"></ol>
+    </section>
+  </div>
+  <footer>Use public or fictional inputs only. This local prototype shows acquisition-cost candidates for review. Do not use it for patient pricing, care or payment decisions. The analyst role is simulated.</footer>
+</main>
+<dialog id="rollback" aria-labelledby="rollback-title" aria-describedby="rollback-description">
+  <h2 id="rollback-title">Restore this snapshot?</h2>
+  <p id="rollback-description">This changes the active reference used by the local lookup. Check the as-of date and file fingerprint.</p>
+  <p id="rollback-date"></p>
+  <p><code id="rollback-digest"></code></p>
+  <div class="row">
+    <button id="cancel-rollback" type="button" class="secondary" autofocus>Cancel</button>
+    <button id="confirm-rollback" type="button">Restore snapshot</button>
+  </div>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const put = (id, value) => { $(id).textContent = value ?? '—'; };
+const fingerprint = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+const number = value => Number.isSafeInteger(value) ? value.toLocaleString('en-US') : '—';
+function utc(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isFinite(date.valueOf()) ? date.toISOString().slice(0,19).replace('T',' ') : 'Unknown';
+}
+function append(root, tag, text, cls='') {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  root.append(node);
+  return node;
+}
+function announce(text, warning=false) {
+  put('status',text);
+  $('status').dataset.warn = warning ? 'yes' : 'no';
+}
+const advice = {
+  current: 'Check the date, unit and source before using a candidate.',
+  stale: 'The latest snapshot is over 14 days old. Review historical dates only and check for a newer file.',
+  empty: 'No file is active. Use Refresh now to validate the configured file.',
+  invalid: 'The active file failed verification. Withhold the cost and check the source or restore a verified snapshot.'
+};
+let state;
+let busy = false;
+function lock(working) {
+  busy = working;
+  for (const node of document.querySelectorAll('main button,main input,main select')) {
+    node.disabled = working || (!state && node.id !== 'reload');
+  }
+}
+function historyItem(item) {
+  const li = append($('history'),'li','');
+  const selected = item.sha256 === state.active?.sha256;
+  append(li,'strong',(selected ? 'Active · ' : '') + 'As of ' + item.newest);
+  append(li,'span','Observed ' + item.observed_on + ' · ' + number(item.indexed) + ' indexed · ' +
+          number(item.withheld) + ' withheld','hint');
+  append(li,'code',item.sha256);
+  if (selected || !fingerprint(item.sha256)) return;
+  const restore = append(li,'button','Restore this version','secondary');
+  restore.type = 'button';
+  restore.setAttribute('aria-label','Restore this version from ' + item.newest + ', ' + item.sha256.slice(0,12));
+  restore.dataset.sha256 = item.sha256;
+  restore.addEventListener('click', () => {
+    put('rollback-date', 'As of ' + item.newest + ' · Observed ' + item.observed_on);
+    put('rollback-digest', item.sha256);
+    $('rollback').showModal();
+  });
+}
+function render(next) {
+  if (!next || typeof next.enabled !== 'boolean' || !Number.isInteger(next.interval_hours) ||
+      !['synthetic','cms'].includes(next.source) || !Object.hasOwn(advice,next.freshness) ||
+      !Array.isArray(next.history) || !Array.isArray(next.events)) throw Error();
+  const demo = next.source === 'synthetic';
+  if (state?.source !== next.source) {
+    $('ndc').value = demo ? '00000000001' : '';
+    $('effective').value = demo ? '2026-01-07' : '';
+    $('knowledge').value = demo ? '2026-01-07' : '';
+  }
+  state = next;
+  const file = next.active;
+  $('example').hidden = !demo;
+  put('source',demo ? 'Synthetic demonstration · Fictional records' : 'CMS NADAC · Public reference data');
+  put('freshness',({current:'Current',stale:'Stale',invalid:'Invalid',empty:'No snapshot'})[next.freshness]);
+  $('freshness').dataset.state = next.freshness;
+  put('advice',advice[next.freshness]);
+  for (const key of ['indexed','withheld','slices']) put(key,number(file?.[key]));
+  put('newest',file?.newest);
+  put('observed',file?.observed_on);
+  put('uri',file ? file.uri || (demo ? 'Fictional file' : 'Source unknown') : 'No file');
+  put('published',file?.published_on ? 'Published ' + file.published_on : 'Publication date unverified');
+  put('digest',file?.sha256);
+  put('last-attempt',utc(next.last_attempt));
+  put('last-success',utc(next.last_success));
+  $('enabled').checked = next.enabled;
+  $('interval').value = next.interval_hours;
+  put('mode',next.enabled ? 'On' : 'Off');
+  $('mode').dataset.state = next.enabled ? 'enabled' : 'disabled';
+  put('due',next.enabled ? (next.next_due ? utc(next.next_due) : 'No time recorded') : 'Disabled');
+  $('history').replaceChildren();
+  if (!next.history.length) append($('history'),'li','No retained snapshots yet.');
+  next.history.forEach(historyItem);
+  $('events').replaceChildren();
+  if (!next.events.length) append($('events'),'li','No activity yet.');
+  for (const entry of next.events) {
+    const li = append($('events'),'li','');
+    append(li,'strong',entry.action + ' · ' + entry.outcome);
+    append(li,'span',utc(entry.at),'hint');
+    if (entry.detail) append(li,'span',entry.detail);
+  }
+}
+async function request(path, body) {
+  // Keep the local origin available to the server's POST check. Never follow a redirect.
+  const options = {cache:'no-store',redirect:'error',mode:'same-origin',referrerPolicy:'same-origin'};
+  if (body) {
+    options.method = 'POST';
+    options.headers = {'Content-Type':'application/json'};
+    if (path === '/admin/control') options.headers['X-Refresh-Nonce'] = '__LOCAL_NONCE__';
+    else options.headers['X-Demo-Role'] = 'analyst';
+    options.body = JSON.stringify(body);
+  }
+  const response = await fetch(path, options);
+  const data = await response.json();
+  if (!response.ok) throw Error(typeof data.error === 'string' ? data.error : 'Request failed');
+  return data;
+}
+function clearResult() {
+  put('result','Awaiting lookup');
+  $('result').dataset.warn = 'no';
+}
+async function control(body) {
+  if (busy) return;
+  const trigger = document.activeElement;
+  lock(true);
+  clearResult();
+  announce(body ? 'Checking the local operation…' : 'Reading local status…');
+  try {
+    render(await request(body ? '/admin/control' : '/admin/status', body));
+    const latest = state.events[0];
+    const summary = {
+      promoted:'New version promoted. Check the dates before using a candidate.',
+      unchanged:'The approved file is unchanged. The current version is still active.',
+      skipped:'Scheduled check skipped. ' + (latest?.detail || ''),
+      enabled:'Scheduled checks enabled. An external trigger is required.',
+      disabled:'Scheduled checks disabled. Manual refresh remains available.',
+      restored:'Earlier version restored. Scheduled refreshes are disabled.'
+    };
+    announce(body && latest ? summary[latest.outcome] || 'Check the activity record.' : 'Status loaded.');
+  } catch (error) {
+    try {
+      render(await request('/admin/status'));
+      announce('Could not confirm the operation. ' + error.message + ' Check the activity below.',true);
+    } catch {
+      state = null;
+      put('source','Source unavailable');
+      put('mode','Unknown');
+      put('freshness','Unknown');
+      $('mode').dataset.state = $('freshness').dataset.state = '';
+      for (const id of ['advice','indexed','withheld','slices','newest','observed','uri','published',
+                        'digest','last-attempt','last-success','due','events','history']) $(id).replaceChildren();
+      announce('Status unavailable. Check the local service and reload status before continuing.',true);
+    }
+  } finally {
+    lock(false);
+    if (trigger && trigger !== document.body && document.activeElement === document.body) {
+      (trigger.isConnected && !trigger.disabled ? trigger : $('reload')).focus({preventScroll:true});
+    }
+  }
+}
+$('reload').addEventListener('click', () => control());
+$('refresh').addEventListener('click', () => control({action:'refresh'}));
+$('tick').addEventListener('click', () => control({action:'tick'}));
+$('schedule').addEventListener('submit', event => {
+  event.preventDefault();
+  control({action:'configure',enabled:$('enabled').checked,interval_hours:$('interval').valueAsNumber});
+});
+$('cancel-rollback').addEventListener('click', () => $('rollback').close());
+$('confirm-rollback').addEventListener('click', () => {
+  const sha256 = $('rollback-digest').textContent;
+  $('rollback').close();
+  control({action:'rollback',sha256});
+});
+
+const outcomes = {
+  stale:'Only earlier evidence is available. Coverage for that day is unverified.',
+  unavailable:'No snapshot was available at this cutoff.',
+  conflict:'Conflicting evidence. Reconcile the source before using a cost.',
+  duplicate:'Duplicate records require review.',
+  unmatched_or_uncovered:'No match in the available file. Coverage may be incomplete.',
+  unit_mismatch:'The pricing units differ. Check the requested unit.'
+};
+function day(value) {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
+}
+function showLookup(data, query) {
+  if (Object.hasOwn(outcomes,data.status)) {
+    put('result',outcomes[data.status]);
+    return;
+  }
+  // Only show a matched, dated candidate. Missing evidence cannot produce a cost.
+  const partial = data.status === 'partial_evidence';
+  const price = partial ? data.candidate_price : data.nadac_per_unit;
+  if ((!partial && (data.status !== 'ok' || state.source !== 'synthetic')) ||
+      data.complete_source !== !partial || data.source_kind !== state.source ||
+      data.ndc !== query.ndc || (partial ? data.candidate_unit : data.unit) !== query.unit ||
+      !day(data.snapshot_as_of) || data.snapshot_as_of !== query.effective_date ||
+      !day(data.effective_date) || data.effective_date > data.snapshot_as_of ||
+      !day(data.observed_on) || data.observed_on < data.snapshot_as_of ||
+      data.observed_on > query.knowledge_date || !fingerprint(data.source_sha256) ||
+      !fingerprint(data.edition_sha256) || !Number.isSafeInteger(data.csv_record_number) ||
+      data.csv_record_number < data.record_index ||
+      !Number.isSafeInteger(data.record_index) || data.record_index < 1 ||
+      typeof price !== 'string' || !/^\d{1,12}(\.\d{1,12})?$/.test(price) || !/[1-9]/.test(price)) throw Error();
+  const result = $('result');
+  result.replaceChildren();
+  append(result,'strong',(partial ? 'Unverified candidate · ' : 'Fictional reference · ') + price + ' per ' + query.unit);
+  append(result,'p','NDC ' + data.ndc + ' · Effective ' + data.effective_date + ' · As of ' +
+         data.snapshot_as_of + ' · Observed ' + data.observed_on);
+  append(result,'p','CSV record ' + data.csv_record_number + ' · Weekly row ' + data.record_index);
+  append(result,'p','Weekly SHA-256');
+  append(result,'code',data.source_sha256);
+  append(result,'p','Release SHA-256');
+  append(result,'code',data.edition_sha256);
+}
+$('form').addEventListener('input',clearResult);
+$('form').addEventListener('submit',async event => {
+  event.preventDefault();
+  if (busy || !state) return;
+  const query = {ndc:$('ndc').value,unit:$('unit').value,effective_date:$('effective').value,
+                 knowledge_date:$('knowledge').value};
+  lock(true);
+  put('result','Checking the dated evidence…');
+  $('result').dataset.warn = 'yes';
+  try {
+    showLookup(await request('/lookup',query),query);
+  } catch {
+    put('result','The lookup could not be verified. No amount shown.');
+  } finally {
+    lock(false);
+    if (document.activeElement === document.body) $('check-button').focus({preventScroll:true});
+  }
+});
+control();
+</script>
+</body>
+</html>
