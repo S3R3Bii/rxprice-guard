@@ -12,6 +12,10 @@ The [offline runner](verify.py) checks manifest inventory, package equality, syn
 - [The model comparison](FINDINGS.md) was repeated with identical case reports. The local model alone incorrectly authorized 18 unsupported proposals. For this test the deterministic rule performs at least as well as the combined approach. Human labels are pending.
 - The RC3 workflow passed actionlint 1.7.12 locally. The public revision adds branch and pull request checks and pins the checkout and runtime actions to specific commits. See [hosted workflow results](https://github.com/S3R3Bii/rxprice-guard/actions/workflows/ci.yml) for each revision.
 
+## Private lookup trial
+
+The [live test record](AWS-TRIAL.md) preserves startup timeouts and failed denial-body checks alongside the successful responses. [Six offline checks](test_trial.py) cover the private network and API contract, permission scope, artifact versions, and response digests from a fresh synthetic database. They require no AWS account and cannot establish live policy enforcement.
+
 ## Comparisons to preserve
 
 | Synthetic set | Method | Rates | Wrong rates | Withheld |

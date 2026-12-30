@@ -36,14 +36,16 @@ Select **Compare dates**. For January 7 the fictional code 00000000001 returns 2
 
 Both SQLite and a disposable PostgreSQL instance imported 1,569,830 eligible rows. The independent CSV check accounted for every indexed row and each withheld record. The browser exercise covered dates, keyboard use, source details, permission failures and delayed responses. The [findings](FINDINGS.md) separate the measured results from their limitations.
 
-![Local reference lookup and unverified cloud proposal](architecture.svg)
+In a [temporary private AWS trial](AWS-TRIAL.md), the first two requests timed out. On repeat, all five responses matched the local results. Three access checks returned HTTP 403. The probe could not verify the denial messages. Keep a timed-out request unresolved until the reviewer has the evidence.
+
+![Local reference lookup and private AWS trial with synthetic records](architecture.svg)
 
 [Reproduce the full data and model checks](REPRODUCE.md) · [Data and recovery](DATA.md) · [Architecture](ARCHITECTURE.md) · [Tests and scope](REVIEW.md) · [Labeling protocol](LABELS.md)
 
 ## What runs where
 
-The application runs locally. GitHub Actions runs the offline tests on Windows with three Python versions and a separate dashboard check. PostgreSQL, the annual data, browser checks and model evaluation are separate experiments. The tests use synthetic lookups and contain no patient records.
+The application runs locally. The GitHub Actions workflow specifies offline tests on Windows with three Python versions and a separate dashboard check. PostgreSQL, the annual data, browser checks and model evaluation are separate experiments. The tests use synthetic lookups and contain no patient records.
 
-Two earlier private AWS attempts rolled back before an end-to-end test. The [controlled SAM comparison](SAM-COMPARISON.md) tests how the template changes. It cannot establish why the earlier attempts failed. See the [cloud review](CLOUD-REVIEW.md) and [test and teardown plan](RELEASE-PLAN.md) before considering a private trial.
+[CloudFormation events](CLOUD-REVIEW.md) explain two earlier rollbacks. Lambda rejected a concurrency reservation on the first attempt. On retry, API Gateway rejected caller credentials with a resource policy. Neither attempt reached an end-to-end test. The [offline comparison](SAM-COMPARISON.md) isolates the second issue. The [trial template](private-trial.json) uses a separate implementation. The [checklist](RELEASE-PLAN.md) covers live tests and cleanup.
 
 Original code is available under the [MIT license](LICENSE). The CMS source files, model weights and third-party tools are separate downloads subject to their own terms.

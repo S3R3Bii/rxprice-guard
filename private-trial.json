@@ -1,0 +1,820 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Temporary RxPrice Guard synthetic trial. Private REST, IAM, no public endpoint or recurring triggers.",
+  "Parameters": {
+    "BucketName": {
+      "Type": "String",
+      "AllowedPattern": "rxguard-lab-[a-z0-9-]+"
+    },
+    "CodeVersion": {
+      "Type": "String",
+      "MinLength": 8,
+      "NoEcho": true
+    },
+    "DataVersion": {
+      "Type": "String",
+      "MinLength": 8,
+      "NoEcho": true
+    }
+  },
+  "Resources": {
+    "Network": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.248.0.0/24",
+        "EnableDnsSupport": true,
+        "EnableDnsHostnames": true
+      }
+    },
+    "TestSubnet": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "CidrBlock": "10.248.0.0/25",
+        "VpcId": {
+          "Ref": "Network"
+        },
+        "MapPublicIpOnLaunch": false
+      }
+    },
+    "ClientGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "ClientGroup",
+        "VpcId": {
+          "Ref": "Network"
+        },
+        "SecurityGroupEgress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 443,
+            "ToPort": 443,
+            "CidrIp": "10.248.0.0/25"
+          }
+        ]
+      }
+    },
+    "EndpointGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "EndpointGroup",
+        "VpcId": {
+          "Ref": "Network"
+        },
+        "SecurityGroupEgress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 443,
+            "ToPort": 443,
+            "CidrIp": "10.248.0.0/25"
+          }
+        ]
+      }
+    },
+    "ClientHttps": {
+      "Type": "AWS::EC2::SecurityGroupIngress",
+      "Properties": {
+        "GroupId": {
+          "Ref": "EndpointGroup"
+        },
+        "SourceSecurityGroupId": {
+          "Ref": "ClientGroup"
+        },
+        "IpProtocol": "tcp",
+        "FromPort": 443,
+        "ToPort": 443
+      }
+    },
+    "AllowedLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${AWS::StackName}-caller"
+        },
+        "RetentionInDays": 1
+      }
+    },
+    "AllowedRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "sts:AssumeRole",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "Trial",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "AllowedLogs",
+                      "Arn"
+                    ]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:CreateNetworkInterface",
+                    "ec2:DescribeNetworkInterfaces",
+                    "ec2:DescribeSubnets",
+                    "ec2:DeleteNetworkInterface",
+                    "ec2:AssignPrivateIpAddresses",
+                    "ec2:UnassignPrivateIpAddresses"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Deny",
+                  "Action": [
+                    "ec2:CreateNetworkInterface",
+                    "ec2:DescribeNetworkInterfaces",
+                    "ec2:DescribeSubnets",
+                    "ec2:DeleteNetworkInterface",
+                    "ec2:AssignPrivateIpAddresses",
+                    "ec2:UnassignPrivateIpAddresses"
+                  ],
+                  "Resource": "*",
+                  "Condition": {
+                    "ArnEquals": {
+                      "lambda:SourceFunctionArn": {
+                        "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-caller"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Effect": "Deny",
+                  "Action": "lambda:InvokeFunction",
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "DeniedLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${AWS::StackName}-other"
+        },
+        "RetentionInDays": 1
+      }
+    },
+    "DeniedRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "sts:AssumeRole",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "Trial",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "DeniedLogs",
+                      "Arn"
+                    ]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:CreateNetworkInterface",
+                    "ec2:DescribeNetworkInterfaces",
+                    "ec2:DescribeSubnets",
+                    "ec2:DeleteNetworkInterface",
+                    "ec2:AssignPrivateIpAddresses",
+                    "ec2:UnassignPrivateIpAddresses"
+                  ],
+                  "Resource": "*"
+                },
+                {
+                  "Effect": "Deny",
+                  "Action": [
+                    "ec2:CreateNetworkInterface",
+                    "ec2:DescribeNetworkInterfaces",
+                    "ec2:DescribeSubnets",
+                    "ec2:DeleteNetworkInterface",
+                    "ec2:AssignPrivateIpAddresses",
+                    "ec2:UnassignPrivateIpAddresses"
+                  ],
+                  "Resource": "*",
+                  "Condition": {
+                    "ArnEquals": {
+                      "lambda:SourceFunctionArn": {
+                        "Fn::Sub": "arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${AWS::StackName}-other"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Effect": "Deny",
+                  "Action": "lambda:InvokeFunction",
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "GoodEndpoint": {
+      "Type": "AWS::EC2::VPCEndpoint",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Network"
+        },
+        "VpcEndpointType": "Interface",
+        "ServiceName": {
+          "Fn::Sub": "com.amazonaws.${AWS::Region}.execute-api"
+        },
+        "PrivateDnsEnabled": false,
+        "SubnetIds": [
+          {
+            "Ref": "TestSubnet"
+          }
+        ],
+        "SecurityGroupIds": [
+          {
+            "Ref": "EndpointGroup"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "execute-api:Invoke",
+              "Resource": {
+                "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:*/dev/POST/lookup"
+              },
+              "Principal": "*",
+              "Condition": {
+                "ArnEquals": {
+                  "aws:PrincipalArn": [
+                    {
+                      "Fn::GetAtt": [
+                        "AllowedRole",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "DeniedRole",
+                        "Arn"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "OtherEndpoint": {
+      "Type": "AWS::EC2::VPCEndpoint",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Network"
+        },
+        "VpcEndpointType": "Interface",
+        "ServiceName": {
+          "Fn::Sub": "com.amazonaws.${AWS::Region}.execute-api"
+        },
+        "PrivateDnsEnabled": false,
+        "SubnetIds": [
+          {
+            "Ref": "TestSubnet"
+          }
+        ],
+        "SecurityGroupIds": [
+          {
+            "Ref": "EndpointGroup"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "execute-api:Invoke",
+              "Resource": {
+                "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:*/dev/POST/lookup"
+              },
+              "Principal": "*",
+              "Condition": {
+                "ArnEquals": {
+                  "aws:PrincipalArn": [
+                    {
+                      "Fn::GetAtt": [
+                        "AllowedRole",
+                        "Arn"
+                      ]
+                    },
+                    {
+                      "Fn::GetAtt": [
+                        "DeniedRole",
+                        "Arn"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Api": {
+      "Type": "AWS::ApiGateway::RestApi",
+      "Properties": {
+        "Name": {
+          "Fn::Sub": "${AWS::StackName}-api"
+        },
+        "EndpointConfiguration": {
+          "Types": [
+            "PRIVATE"
+          ]
+        },
+        "Policy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "execute-api:Invoke",
+              "Resource": "execute-api:/dev/POST/lookup",
+              "Principal": {
+                "AWS": {
+                  "Fn::GetAtt": [
+                    "AllowedRole",
+                    "Arn"
+                  ]
+                }
+              }
+            },
+            {
+              "Effect": "Deny",
+              "Action": "execute-api:Invoke",
+              "Resource": "execute-api:/dev/POST/lookup",
+              "Principal": "*",
+              "Condition": {
+                "StringNotEquals": {
+                  "aws:SourceVpce": {
+                    "Ref": "GoodEndpoint"
+                  }
+                }
+              }
+            },
+            {
+              "Effect": "Deny",
+              "Action": "execute-api:Invoke",
+              "Resource": "execute-api:/dev/POST/lookup",
+              "Principal": "*",
+              "Condition": {
+                "ArnNotEquals": {
+                  "aws:PrincipalArn": {
+                    "Fn::GetAtt": [
+                      "AllowedRole",
+                      "Arn"
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Path": {
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "Api"
+        },
+        "ParentId": {
+          "Fn::GetAtt": [
+            "Api",
+            "RootResourceId"
+          ]
+        },
+        "PathPart": "lookup"
+      }
+    },
+    "LookupLogs": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${AWS::StackName}-lookup"
+        },
+        "RetentionInDays": 1
+      }
+    },
+    "LookupRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "sts:AssumeRole",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "Trial",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "LookupLogs",
+                      "Arn"
+                    ]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": "s3:GetObjectVersion",
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:s3:::${BucketName}/trial.sqlite"
+                  },
+                  "Condition": {
+                    "StringEquals": {
+                      "s3:VersionId": {
+                        "Ref": "DataVersion"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "Lookup": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${AWS::StackName}-lookup"
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "LookupRole",
+            "Arn"
+          ]
+        },
+        "Runtime": "python3.14",
+        "Handler": "handler.handler",
+        "Code": {
+          "S3Bucket": {
+            "Ref": "BucketName"
+          },
+          "S3Key": "lookup.zip",
+          "S3ObjectVersion": {
+            "Ref": "CodeVersion"
+          }
+        },
+        "Timeout": 15,
+        "MemorySize": 128,
+        "Environment": {
+          "Variables": {
+            "SNAPSHOT_BUCKET": {
+              "Ref": "BucketName"
+            },
+            "SNAPSHOT_KEY": "trial.sqlite",
+            "SNAPSHOT_VERSION": {
+              "Ref": "DataVersion"
+            },
+            "SNAPSHOT_SHA256": "2d89bdc13585aa3699f92ef3830943c4bbdef2e5cc526cce92ddba40ba6cc348",
+            "ALLOWED_PRINCIPAL": {
+              "Fn::Sub": "arn:${AWS::Partition}:sts::${AWS::AccountId}:assumed-role/${AllowedRole}/${AWS::StackName}-caller"
+            }
+          }
+        }
+      }
+    },
+    "InvokeLookup": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "Lookup",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com",
+        "SourceAccount": {
+          "Ref": "AWS::AccountId"
+        },
+        "SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/dev/POST/lookup"
+        }
+      }
+    },
+    "Method": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "Api"
+        },
+        "ResourceId": {
+          "Ref": "Path"
+        },
+        "HttpMethod": "POST",
+        "AuthorizationType": "AWS_IAM",
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Uri": {
+            "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Lookup.Arn}/invocations"
+          }
+        }
+      }
+    },
+    "Publish": {
+      "Type": "AWS::ApiGateway::Deployment",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "Api"
+        }
+      },
+      "DependsOn": [
+        "Method",
+        "InvokeLookup"
+      ]
+    },
+    "Dev": {
+      "Type": "AWS::ApiGateway::Stage",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "Api"
+        },
+        "DeploymentId": {
+          "Ref": "Publish"
+        },
+        "StageName": "dev",
+        "MethodSettings": [
+          {
+            "HttpMethod": "*",
+            "ResourcePath": "/*",
+            "ThrottlingBurstLimit": 10,
+            "ThrottlingRateLimit": 5,
+            "DataTraceEnabled": false
+          }
+        ]
+      }
+    },
+    "ClientRoute": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyName": "ExactApiMethod",
+        "Roles": [
+          {
+            "Ref": "AllowedRole"
+          },
+          {
+            "Ref": "DeniedRole"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "execute-api:Invoke",
+              "Resource": {
+                "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/dev/POST/lookup"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Allowed": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${AWS::StackName}-caller"
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "AllowedRole",
+            "Arn"
+          ]
+        },
+        "Runtime": "python3.14",
+        "Handler": "index.handler",
+        "Timeout": 60,
+        "MemorySize": 256,
+        "Code": {
+          "ZipFile": "\"\"\"Bounded private REST probe using only synthetic fixtures and Lambda role signing.\"\"\"\nimport hashlib, json, os, re\nfrom urllib.error import HTTPError\nfrom urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler\nfrom botocore.auth import SigV4Auth\nfrom botocore.awsrequest import AWSRequest\nfrom botocore.credentials import EnvProvider\n\n# SHA-256 of the complete canonical response from the local trial.sqlite fixture.\nCASES = {\n    \"ok\": (1, 7, \"2e58ad7443e202ea54a764f83ad872f98180022782dc6512f49595e1c031c083\"),\n    \"stale\": (1, 8, \"67a94ac327a572ee9cafc726af936c94216c03dfd3c3891f85369bf328b26ded\"),\n    \"duplicate\": (2, 7, \"5b0a37ad9a69f8ee969f2416a3dab5aab20b54c6b410494d25b3269dcc5c4cc4\"),\n    \"conflict\": (3, 7, \"700976ff410baa8941b7cd7b610d70454d360b8039021dc1b00691840ddd668e\"),\n}\n\nclass NoRedirect(HTTPRedirectHandler):\n    def redirect_request(self, *args):\n        return None\n\ndef canonical(obj):\n    return json.dumps(obj, sort_keys=True, separators=(\",\", \":\")).encode()\n\ndef post(host, payload, signed):\n    api, region = os.environ[\"API_ID\"], os.environ[\"AWS_REGION\"]\n    if not re.fullmatch(\"[a-z0-9]{10}\", api) or not re.fullmatch(\"[a-z0-9-]+\", region):\n        raise ValueError()\n    if not re.fullmatch(r\"vpce-[a-z0-9-]+\\.execute-api\\.\" + re.escape(region) +\n                        r\"\\.vpce\\.amazonaws\\.com\", host):\n        raise ValueError()\n    url = \"https://\" + host + \"/dev/lookup\"\n    headers = {\"Content-Type\":\"application/json\", \"x-apigw-api-id\":api}\n    req = AWSRequest(method=\"POST\", url=url, data=payload, headers=headers)\n    if signed:\n        SigV4Auth(EnvProvider().load(), \"execute-api\", region).add_auth(req)\n    opener = build_opener(ProxyHandler({}), NoRedirect())\n    try:\n        response = opener.open(Request(url, payload, dict(req.headers)), timeout=7)\n    except HTTPError as exc:\n        response = exc\n    with response:\n        code, body = response.code, response.read(8192)\n    try:\n        return code, json.loads(body)\n    except ValueError:\n        return code, {}\n\ndef handler(event, context):\n    report = {}\n    try:\n        good, other, kind = (os.environ[k] for k in (\"GOOD_HOST\",\"OTHER_HOST\",\"KIND\"))\n        if kind not in (\"allowed\", \"denied\") or good == other:\n            raise ValueError()\n    except Exception as exc:\n        return {\"pass\":False, \"error\":type(exc).__name__}\n\n    def check(name, expected=None):\n        n, day, digest = CASES[expected or \"ok\"]\n        payload = canonical(dict(ndc=f\"{n:011}\", unit=\"EA\", effective_date=f\"2026-01-{day:02}\",\n                                 knowledge_date=\"2026-12-30\"))\n        try:\n            code, data = post(other if name==\"wrong_endpoint\" else good, payload, name!=\"unsigned\")\n            status = data.get(\"status\") if isinstance(data,dict) else None\n            label = status if status in (*CASES, \"denied\", \"snapshot_unavailable\", \"lookup_unavailable\") else \"unknown\"\n            if expected:\n                passed = code==200 and hashlib.sha256(canonical(data)).hexdigest()==digest\n            else:\n                passed = code==403 and isinstance(data, dict) and \"status\" not in data and bool(data.get(\"message\"))\n                if passed:\n                    label = \"upstream_403\"\n        except Exception as exc:\n            code, label, passed = 0, type(exc).__name__, False\n        report.update({name:code, name+\"_result\":label, name+\"_pass\":passed})\n\n    if kind==\"allowed\":\n        for name in (\"cold\", \"warm\", \"stale\", \"duplicate\", \"conflict\"):\n            check(name, \"ok\" if name in (\"cold\",\"warm\") else name)\n        check(\"unsigned\")\n        check(\"wrong_endpoint\")\n    else:\n        check(\"wrong_caller\")\n    report[\"pass\"] = all(v for k,v in report.items() if k.endswith(\"_pass\"))\n    return report\n"
+        },
+        "VpcConfig": {
+          "SecurityGroupIds": [
+            {
+              "Ref": "ClientGroup"
+            }
+          ],
+          "SubnetIds": [
+            {
+              "Ref": "TestSubnet"
+            }
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "API_ID": {
+              "Ref": "Api"
+            },
+            "KIND": "allowed",
+            "GOOD_HOST": {
+              "Fn::Select": [
+                1,
+                {
+                  "Fn::Split": [
+                    ":",
+                    {
+                      "Fn::Select": [
+                        0,
+                        {
+                          "Fn::GetAtt": [
+                            "GoodEndpoint",
+                            "DnsEntries"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "OTHER_HOST": {
+              "Fn::Select": [
+                1,
+                {
+                  "Fn::Split": [
+                    ":",
+                    {
+                      "Fn::Select": [
+                        0,
+                        {
+                          "Fn::GetAtt": [
+                            "OtherEndpoint",
+                            "DnsEntries"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "DependsOn": [
+        "ClientRoute",
+        "Dev",
+        "ClientHttps"
+      ]
+    },
+    "Denied": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${AWS::StackName}-other"
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "DeniedRole",
+            "Arn"
+          ]
+        },
+        "Runtime": "python3.14",
+        "Handler": "index.handler",
+        "Timeout": 60,
+        "MemorySize": 256,
+        "Code": {
+          "ZipFile": "\"\"\"Bounded private REST probe using only synthetic fixtures and Lambda role signing.\"\"\"\nimport hashlib, json, os, re\nfrom urllib.error import HTTPError\nfrom urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler\nfrom botocore.auth import SigV4Auth\nfrom botocore.awsrequest import AWSRequest\nfrom botocore.credentials import EnvProvider\n\n# SHA-256 of the complete canonical response from the local trial.sqlite fixture.\nCASES = {\n    \"ok\": (1, 7, \"2e58ad7443e202ea54a764f83ad872f98180022782dc6512f49595e1c031c083\"),\n    \"stale\": (1, 8, \"67a94ac327a572ee9cafc726af936c94216c03dfd3c3891f85369bf328b26ded\"),\n    \"duplicate\": (2, 7, \"5b0a37ad9a69f8ee969f2416a3dab5aab20b54c6b410494d25b3269dcc5c4cc4\"),\n    \"conflict\": (3, 7, \"700976ff410baa8941b7cd7b610d70454d360b8039021dc1b00691840ddd668e\"),\n}\n\nclass NoRedirect(HTTPRedirectHandler):\n    def redirect_request(self, *args):\n        return None\n\ndef canonical(obj):\n    return json.dumps(obj, sort_keys=True, separators=(\",\", \":\")).encode()\n\ndef post(host, payload, signed):\n    api, region = os.environ[\"API_ID\"], os.environ[\"AWS_REGION\"]\n    if not re.fullmatch(\"[a-z0-9]{10}\", api) or not re.fullmatch(\"[a-z0-9-]+\", region):\n        raise ValueError()\n    if not re.fullmatch(r\"vpce-[a-z0-9-]+\\.execute-api\\.\" + re.escape(region) +\n                        r\"\\.vpce\\.amazonaws\\.com\", host):\n        raise ValueError()\n    url = \"https://\" + host + \"/dev/lookup\"\n    headers = {\"Content-Type\":\"application/json\", \"x-apigw-api-id\":api}\n    req = AWSRequest(method=\"POST\", url=url, data=payload, headers=headers)\n    if signed:\n        SigV4Auth(EnvProvider().load(), \"execute-api\", region).add_auth(req)\n    opener = build_opener(ProxyHandler({}), NoRedirect())\n    try:\n        response = opener.open(Request(url, payload, dict(req.headers)), timeout=7)\n    except HTTPError as exc:\n        response = exc\n    with response:\n        code, body = response.code, response.read(8192)\n    try:\n        return code, json.loads(body)\n    except ValueError:\n        return code, {}\n\ndef handler(event, context):\n    report = {}\n    try:\n        good, other, kind = (os.environ[k] for k in (\"GOOD_HOST\",\"OTHER_HOST\",\"KIND\"))\n        if kind not in (\"allowed\", \"denied\") or good == other:\n            raise ValueError()\n    except Exception as exc:\n        return {\"pass\":False, \"error\":type(exc).__name__}\n\n    def check(name, expected=None):\n        n, day, digest = CASES[expected or \"ok\"]\n        payload = canonical(dict(ndc=f\"{n:011}\", unit=\"EA\", effective_date=f\"2026-01-{day:02}\",\n                                 knowledge_date=\"2026-12-30\"))\n        try:\n            code, data = post(other if name==\"wrong_endpoint\" else good, payload, name!=\"unsigned\")\n            status = data.get(\"status\") if isinstance(data,dict) else None\n            label = status if status in (*CASES, \"denied\", \"snapshot_unavailable\", \"lookup_unavailable\") else \"unknown\"\n            if expected:\n                passed = code==200 and hashlib.sha256(canonical(data)).hexdigest()==digest\n            else:\n                passed = code==403 and isinstance(data, dict) and \"status\" not in data and bool(data.get(\"message\"))\n                if passed:\n                    label = \"upstream_403\"\n        except Exception as exc:\n            code, label, passed = 0, type(exc).__name__, False\n        report.update({name:code, name+\"_result\":label, name+\"_pass\":passed})\n\n    if kind==\"allowed\":\n        for name in (\"cold\", \"warm\", \"stale\", \"duplicate\", \"conflict\"):\n            check(name, \"ok\" if name in (\"cold\",\"warm\") else name)\n        check(\"unsigned\")\n        check(\"wrong_endpoint\")\n    else:\n        check(\"wrong_caller\")\n    report[\"pass\"] = all(v for k,v in report.items() if k.endswith(\"_pass\"))\n    return report\n"
+        },
+        "VpcConfig": {
+          "SecurityGroupIds": [
+            {
+              "Ref": "ClientGroup"
+            }
+          ],
+          "SubnetIds": [
+            {
+              "Ref": "TestSubnet"
+            }
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "API_ID": {
+              "Ref": "Api"
+            },
+            "KIND": "denied",
+            "GOOD_HOST": {
+              "Fn::Select": [
+                1,
+                {
+                  "Fn::Split": [
+                    ":",
+                    {
+                      "Fn::Select": [
+                        0,
+                        {
+                          "Fn::GetAtt": [
+                            "GoodEndpoint",
+                            "DnsEntries"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "OTHER_HOST": {
+              "Fn::Select": [
+                1,
+                {
+                  "Fn::Split": [
+                    ":",
+                    {
+                      "Fn::Select": [
+                        0,
+                        {
+                          "Fn::GetAtt": [
+                            "OtherEndpoint",
+                            "DnsEntries"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "DependsOn": [
+        "ClientRoute",
+        "Dev",
+        "ClientHttps"
+      ]
+    }
+  }
+}

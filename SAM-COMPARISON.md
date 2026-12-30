@@ -1,6 +1,8 @@
 # What changing InvokeRole actually changed
 
-The local translator removed the caller credentials mapping when `InvokeRole` was set to `NONE`. The client still needed IAM authorization in the generated API definition. This experiment cannot identify why either historical stack rolled back.
+The local translator removed the caller credentials mapping when `InvokeRole` was set to `NONE`. The client still needed IAM authorization in the generated API definition. That difference is consistent with the API Gateway error in the [second deployment](CLOUD-REVIEW.md). The first failure concerned Lambda capacity, which this setting does not change.
+
+The [live trial](AWS-TRIAL.md) used native CloudFormation and a narrower invocation permission. It did not deploy either translation.
 
 ## Controlled comparison
 
@@ -18,7 +20,7 @@ The generated deployment identifier changed with the API definition. The script 
 
 ## Interpretation
 
-Client authorization and the identity API Gateway uses to invoke the function are different checks. The generated Lambda permission still covers all stages of that API for this method and path. A private trial should verify the effective stage boundary, endpoint policy, intended caller and function permission together. To diagnose a historical failure, compare the first causal stack event with the actual template and function package used in that attempt. Neither transform establishes live reachability, successful invocation or a deployed fix.
+Client authorization and the identity API Gateway uses to invoke the function are different checks. The generated Lambda permission still covers all stages of that API for this method and path. A private trial should verify the effective stage boundary, endpoint policy, intended caller and function permission together. The CloudFormation events identify the service errors. Neither transform establishes live reachability, successful invocation or a deployed fix.
 
 ## Reproduce
 

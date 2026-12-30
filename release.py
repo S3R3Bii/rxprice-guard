@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent
 MANIFEST = 'MANIFEST.sha256'
 SHIP = set("""
 .gitattributes .github/workflows/ci.yml .gitignore LICENSE
+private-trial.json test_trial.py build_trial.py AWS-TRIAL.md
 followup.py test_followup.py sam_compare.py SAM-COMPARISON.md
 ARCHITECTURE.md CLOUD-REVIEW.md DATA.md LABELS.md README.md RELEASE-PLAN.md REVIEW.md
 annual.py annual_check.py blind_review.py browser_check.py desk.py model_check.py model-results.json

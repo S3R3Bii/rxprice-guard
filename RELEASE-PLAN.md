@@ -1,6 +1,6 @@
 # Private trial and recovery plan
 
-This repository starts from the RC3 source archive. The local dashboard requires no cloud configuration. The AWS files document a design under review. They are excluded from automatic deployment.
+This repository starts from the RC3 source archive. The local dashboard requires no cloud configuration. The [completed lookup exercise](AWS-TRIAL.md) records which checks actually ran. No workflow deploys AWS infrastructure. Use the broader checklist below to plan any repeat.
 
 ## Evidence still needed
 
@@ -10,7 +10,7 @@ Collect independent judgments using the [blind protocol](LABELS.md). Preserve di
 
 ## Private AWS trial
 
-First reconcile the two failures using the [diagnosis checklist](CLOUD-REVIEW.md). Agree on an isolated account boundary, region, permitted principals, permitted inventory actions, existing shared resources, ownership tags, stop time, teardown owner and hard spending decision. Verify prices and quotas at that time. Current prices and residual costs are unknown.
+Check both [historical failure conditions](CLOUD-REVIEW.md). Verify that any Lambda reservation leaves enough shared concurrency and inspect the integration credentials alongside the API resource policy. Agree on an isolated account boundary, region, permitted principals, permitted inventory actions, existing shared resources, ownership tags, stop time, teardown owner and hard spending decision. Verify prices and quotas at that time. Record estimates separately from charges measured after teardown.
 
 Estimate endpoint hours per availability zone plus data, client compute and storage, any network or NAT charges, API requests, function requests and duration, object versions and operations, and log ingestion and retention. Include idle time through verified deletion. A budget alarm alone does not cap charges. Stop if costs cannot be bounded. Start with synthetic data. Do not deploy merely to discover a cause.
 

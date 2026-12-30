@@ -21,7 +21,7 @@ The [explanation function](core.py) is an internal check on a freshly computed r
 
 The [local HTTP implementation](server.py) accepts a JSON `POST /lookup` with exactly those four fields. It requires one simulated `X-Demo-Role` of `analyst`, a single JSON content type and one length of 1–4,096 bytes. Duplicated keys, ambiguous framing and bad UTF-8 are rejected. The demo log contains timestamp, event and status. If writing the audit fails, the server withholds the result. It does not log request bodies. Clients must avoid private inputs.
 
-The [draft proxy handler](handler.py) checks an exact configured identity and validates the event before retrieving a snapshot. An event is just data until an authenticated integration supplies it. The candidate lacks evidence that direct invocation is blocked. [Cloud review](CLOUD-REVIEW.md) explains the remaining boundary.
+The [proxy handler](handler.py) checks an exact configured identity and validates the event before retrieving a snapshot. An event is just data until an authenticated integration supplies it. In the [private AWS trial](AWS-TRIAL.md), both test roles had explicit denies on directly invoking Lambda. The live requests exercised API Gateway. A direct invocation attempt remains untested.
 
 ## Optional PostgreSQL path
 

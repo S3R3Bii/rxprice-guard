@@ -1,6 +1,19 @@
-# Why the rollback is still unexplained
+# Why two private AWS deployments rolled back
 
-Both earlier AWS stacks reportedly rolled back before end-to-end testing. The [offline comparison](SAM-COMPARISON.md) reproduced the effect of changing one SAM parameter in the RC3 template. The original stack events, exact inputs and function package remain unavailable, so the cause of either rollback is unknown.
+The two attempts failed at different stages. The first stopped while AWS was creating the lookup function. The second reached API deployment. Neither produced an end-to-end lookup result.
+
+A [subsequent live trial](AWS-TRIAL.md) used a different CloudFormation template. Keep its results separate from these historical failures.
+
+## What the console showed
+
+The CloudFormation event histories for December 30, 2026 in US East (N. Virginia) identified the initiating failures. The table summarizes the service messages without resource or request identifiers.
+
+| Attempt | First resource failure | Implication |
+| --- | --- | --- |
+| First | Lambda rejected a reservation of one concurrent execution. It would have left fewer than the required five unreserved executions. | Check the available pool before requesting a reservation. A change to the API integration cannot address this failure. |
+| Retry | API Gateway rejected caller credentials on an integration with a resource policy. | Check how the gateway invokes Lambda. CloudFormation then cancelled creation of a Lambda permission. That cancellation was a consequence of the failed deployment. |
+
+Both stack histories later showed `DELETE_COMPLETE`. That status describes the stacks. It does not establish whether there were residual charges or resources outside them.
 
 ## What the files establish
 
@@ -19,15 +32,13 @@ The comparison draft is excluded from the repository. Its SHA-256 is `56769b813d
 
 The client signs a request to the private API. Gateway then needs authority to invoke the function. The function's execution role instead controls what its code can read and log. Altering a setting in one path cannot establish success in the others.
 
-The hypothesis predicts an unwanted caller-credentials setting in the **transformed integration**, followed by a failure attributable to that setting. Before any future cloud attempt, recover the exact failing input and translator version. Transform the same input twice offline in a separately approved environment, changing only `Auth.InvokeRole`. Diff the integration credentials, security requirements, stage and generated Lambda permission, including source ARN, method and route. Compare the earliest causal resource failure and message from each stack with those diffs. Redact identifiers before retaining evidence.
-
-If both definitions are equivalent, the failed operation predates integration creation, or the events instead identify package retrieval, quota, runtime, role or policy errors, investigate that evidence first. The available files cannot rule out those alternatives. A successful local transform alone would still leave runtime access untested.
+The [controlled SAM comparison](SAM-COMPARISON.md) used the unchanged RC3 template as its baseline. With `InvokeRole` omitted, the generated integration used the caller’s credentials. Setting it to `NONE` removed that mapping while preserving IAM authorization for callers. This matches the failure mechanism in the second event history. The offline test cannot reconstruct the exact historical deployment or prove that the route works.
 
 ## Other findings from the draft
 
-- Both API policies contain a broad allow with a deny for a different source endpoint. The endpoint condition is not an individual caller allowlist. Inspect the effective endpoint, resource and identity policies and restrict the intended method and principal before any trial. Client IAM and endpoint enforcement are unverified.
+- Both API policies contain a broad allow with a deny for a different source endpoint. The endpoint condition is not an individual caller allowlist. Inspect the effective endpoint, resource and identity policies and restrict the intended method and principal before any trial. These drafts alone cannot establish which requests AWS would deny.
 - The previous handler accepted an identity prefix ending in a slash. The revised [handler](handler.py) requires an exact configured ARN of a restricted supported shape. An assumed-role session string can change. Validate the actual signed event and intended identity model. A fabricated event can still carry any identity if direct invocation is permitted.
 - The function policy names one object key for version reads, while the application checks the configured version and SHA-256. Distinguish this from a policy restricting access to that one version. Inspect version permission, object encryption, logging scope, retention and the code artifact separately. The [storage draft](storage.yaml) does not prove any bucket exists or has been removed.
-- The proposed runtime is Python 3.14. A portable CPython 3.14.11 ran the offline suite. The controlled transform does not build the Lambda artifact or exercise the runtime in AWS. The 15-second timeout, 128 MiB memory, 50 MiB download ceiling, cold retrieval and row-integrity scan require measurement. No service quota, cost, resource inventory or deletion state was checked.
+- The proposed runtime is Python 3.14. A portable CPython 3.14.11 ran the offline suite. The controlled transform does not build the Lambda artifact or exercise the runtime in AWS. The 15-second timeout, 128 MiB memory, 50 MiB download ceiling, cold retrieval and row-integrity scan require measurement. The offline experiment does not measure cloud usage, billing or performance.
 
-See [the gated test and cleanup plan](RELEASE-PLAN.md). No infrastructure or role change is included in this revision.
+See the [private test and cleanup plan](RELEASE-PLAN.md) for the evidence needed to evaluate a deployment.
