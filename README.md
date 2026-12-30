@@ -32,6 +32,10 @@ python -I -B -S desk.py --open
 
 Select **Compare dates**. For January 7 the fictional code 00000000001 returns 2.10 per EA. January 8 shows stale evidence. Change the code to 00000000002 for a duplicate or 00000000003 for a conflict. Open the source details to inspect the evidence. The analyst header is a simulation anyone can set.
 
+## What if the next file fails?
+
+Run `python -I -B -S demo_refresh.py` to try the [local refresh and rollback exercise](BATCH-REFRESH.md). A damaged update left the prior candidate available. Rolling back to an earlier snapshot withheld the later value. Scheduled refresh starts off. This local extension is separate from the AWS lookup test.
+
 ## What was verified
 
 Both SQLite and a disposable PostgreSQL instance imported 1,569,830 eligible rows. The independent CSV check accounted for every indexed row and each withheld record. The browser exercise covered dates, keyboard use, source details, permission failures and delayed responses. The [findings](FINDINGS.md) separate the measured results from their limitations.

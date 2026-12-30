@@ -3,6 +3,7 @@ import argparse
 from contextlib import closing, contextmanager
 from datetime import datetime, timedelta, timezone
 import json
+import os
 from pathlib import Path
 import sqlite3
 import sys
@@ -76,8 +77,8 @@ class Store:
     """The catalog transaction commits the pointer and its audit event together."""
 
     def __init__(self, root, manifest, kind='synthetic', *, allow_network=False, clock=utc_now):
-        self.root = Path(root).absolute()
-        self.manifest = Path(manifest).absolute()
+        self.root = Path(os.path.abspath(root))
+        self.manifest = Path(os.path.abspath(manifest))
         self.kind = kind
         self.clock = clock
         self.allow_network = allow_network
